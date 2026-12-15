@@ -191,52 +191,98 @@ Description: "Conditions and exposures, as the participant reports them."
 
 
 // --- Measure: medications ------------------------------------------------------
+//
+// The Uganda case report form (v2.1, section C) asks about medicines in three
+// parts: antihypertensive medication, diabetes medication, and other medication
+// relevant to renal function. Each is a Yes or No, and a Yes opens its own list.
+// A list is a repeating group whose key goes before every child's code, so the
+// three lists do not share keys: `medicine-htn.code`, `medicine-dm.code` and
+// `medicine-renal.code`.
+//
+// Until the three questions, the form asked one, whether the participant takes
+// any medication, and listed every medicine under `medicine`. That question and
+// its list are still on the form, hidden and answered by nobody now, so a
+// response saved before the change still reads against the form and still maps.
+// None of the questions is marked required, since a response saved before the
+// three would not otherwise be valid against the form it names.
 
-Instance: HRMedicationsUG
-InstanceOf: Questionnaire
-Usage: #definition
-Title: "Measure: medications, Uganda"
-Description: "Every medicine taken now, including over-the-counter medicines. Recorded at the clinician's discretion."
-* insert HRForm(hr-medications-ug, HRMedicationsUG, Measure: medications\, Uganda, HRExtractMedications, HR-UG, Healthy Route Uganda)
-* meta.tag[+] = HRSignoffCS#optional "Optional at sign-off"
-
-* item[+].linkId = "medications-current"
-* item[=].text = "Currently taking any medication"
+// A question about one kind of medicine, and the list a Yes to it opens.
+RuleSet: MedicineQuestion(key, text, group, groupText)
+* item[+].linkId = "medications-{key}"
+* item[=].code = HRMeasurementCS#medications-{key}
+* item[=].text = "{text}"
 * item[=].type = #boolean
-* item[=].required = true
-* item[+].linkId = "medicine"
-* item[=].text = "Medicine"
+* item[+].linkId = "{group}"
+* item[=].text = "{groupText}"
 * item[=].type = #group
 * item[=].repeats = true
-* item[=].enableWhen[+].question = "medications-current"
+* item[=].enableWhen[+].question = "medications-{key}"
 * item[=].enableWhen[=].operator = #=
 * item[=].enableWhen[=].answerBoolean = true
-* item[=].item[+].linkId = "medicine.code"
+
+// One medicine on a list, as Uganda asks it, inside the group just added.
+RuleSet: MedicineUG(group)
+* item[=].item[+].linkId = "{group}.code"
 * item[=].item[=].text = "Medication name"
 * item[=].item[=].type = #coding
 * item[=].item[=].required = true
 * item[=].item[=].answerValueSet = "https://fhir.optimalhealth.org/ValueSet/hr-medicine"
 * item[=].item[=].answerConstraint = #optionsOrString
-* item[=].item[+].linkId = "medicine.strength"
+* item[=].item[+].linkId = "{group}.strength"
 * item[=].item[=].text = "Strength"
 * item[=].item[=].type = #string
-* item[=].item[+].linkId = "medicine.form"
+* item[=].item[+].linkId = "{group}.form"
 * item[=].item[=].text = "Form"
 * item[=].item[=].type = #coding
 * item[=].item[=].answerValueSet = Canonical(HRDoseFormVS)
-* item[=].item[+].linkId = "medicine.route"
+* item[=].item[+].linkId = "{group}.route"
 * item[=].item[=].text = "Route"
 * item[=].item[=].type = #coding
 * item[=].item[=].required = true
 * item[=].item[=].answerValueSet = Canonical(HRMedicineRouteVS)
-* item[=].item[+].linkId = "medicine.frequency"
+* item[=].item[+].linkId = "{group}.frequency"
 * item[=].item[=].text = "How often"
 * item[=].item[=].type = #coding
 * item[=].item[=].required = true
 * item[=].item[=].answerValueSet = Canonical(HRMedicineFrequencyVS)
-* item[=].item[+].linkId = "medicine.reason"
+* item[=].item[+].linkId = "{group}.reason"
 * item[=].item[=].text = "Taken for"
 * item[=].item[=].type = #string
+
+// The question the form asked before the three, and the one list it opened,
+// both hidden and kept only for the responses saved before the change.
+RuleSet: EarlierMedicine
+* item[+].linkId = "medications-current"
+* item[=].text = "Currently taking any medication"
+* item[=].type = #boolean
+* item[=].extension[+].url = "http://hl7.org/fhir/StructureDefinition/questionnaire-hidden"
+* item[=].extension[=].valueBoolean = true
+* item[+].linkId = "medicine"
+* item[=].text = "Medicine"
+* item[=].type = #group
+* item[=].repeats = true
+* item[=].extension[+].url = "http://hl7.org/fhir/StructureDefinition/questionnaire-hidden"
+* item[=].extension[=].valueBoolean = true
+* item[=].enableWhen[+].question = "medications-current"
+* item[=].enableWhen[=].operator = #=
+* item[=].enableWhen[=].answerBoolean = true
+
+Instance: HRMedicationsUG
+InstanceOf: Questionnaire
+Usage: #definition
+Title: "Measure: medications, Uganda"
+Description: "Every medicine taken now, including over-the-counter medicines, under the case report form's three questions: antihypertensive medication, diabetes medication, and other medication relevant to renal function. Recorded at the clinician's discretion."
+* insert HRForm(hr-medications-ug, HRMedicationsUG, Measure: medications\, Uganda, HRExtractMedications, HR-UG, Healthy Route Uganda)
+* meta.tag[+] = HRSignoffCS#optional "Optional at sign-off"
+
+* insert MedicineQuestion(htn, Antihypertensive medication, medicine-htn, Antihypertensive medicine)
+* insert MedicineUG(medicine-htn)
+* insert MedicineQuestion(dm, Diabetes medication, medicine-dm, Diabetes medicine)
+* insert MedicineUG(medicine-dm)
+* insert MedicineQuestion(renal, Other medication relevant to renal function, medicine-renal, Medicine relevant to renal function)
+* insert MedicineUG(medicine-renal)
+* insert EarlierMedicine
+* insert MedicineUG(medicine)
 
 
 // --- Measure: diet and activity (retired) -----------------------------------

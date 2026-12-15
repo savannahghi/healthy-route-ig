@@ -1,10 +1,20 @@
-
-// No current medication is an Observation, so that an absent list can be told
-// from one not yet taken. Each medicine is a MedicationStatement against the
-// catalogue code, with how it is taken on the study's scales. A medicine the
-// catalogue does not list is carried as text and gets a fresh id, so a
-// re-saved response must clear what the first save wrote before it commits;
-// the service does that by the response tag.
+// The medications form asks the Uganda case report form's three questions,
+// antihypertensive medication, diabetes medication and other medication relevant
+// to renal function, and each answer is an Observation under its own code. A No
+// to all three is not no current medication: the form does not ask about any
+// other medicine. A response saved before the three questions answers one
+// question, any medication at all, and a No to it is no current medication, an
+// Observation of its own, so that an absent list can be told from one not yet
+// taken.
+//
+// Each medicine is a MedicationStatement against the catalogue code, with how
+// it is taken on the study's scales, and the list it was given on as its
+// category. A medicine on the one list of a response saved before the three
+// questions carries none. Its id is the response's id, the list's key and the
+// catalogue code, so the same medicine on two lists is two statements. A
+// medicine the catalogue does not list is carried as text and gets a fresh id,
+// so a re-saved response must clear what the first save wrote before it
+// commits; the service does that by the response tag.
 
 map "https://fhir.optimalhealth.org/ig/healthy-route/StructureMap/HRExtractMedications" = "HRExtractMedications"
 
@@ -16,52 +26,142 @@ uses "http://hl7.org/fhir/StructureDefinition/MedicationStatement" alias Medicat
 group HRExtractMedications(source qr : QR, target bundle : Bundle) {
   qr -> bundle.type = 'transaction' "type";
 
-  qr -> evaluate(qr, id.replaceMatches('/_history/.*$', '').replaceMatches('^.*/', '')) as qid then {
-    qr.item as it where (linkId = 'medications-current') then {
-      it.answer first as a where (value = false) -> bundle.entry as e, e.resource = create('Observation') as obs then {
-        qr -> append(qid, '-medications-none') as idText, obs.id = cast(idText, 'id') "id";
-        qr -> e.fullUrl = append('Observation/', qid, '-medications-none') "fullUrl";
-        qr -> e.request as rq then {
-          qr -> rq.method = 'PUT' "method";
-          qr -> rq.url = append('Observation/', qid, '-medications-none') "url";
-        } "request";
-        qr -> obs.meta as m, m.profile = 'https://fhir.optimalhealth.org/ig/healthy-route/StructureDefinition/hr-observation' "profile";
-        qr.meta as qm then {
-          qm.tag as t -> obs.meta as m, m.tag = t "tag";
-        } "tags";
-        qr.extension as x where (url = 'https://fhir.optimalhealth.org/ig/healthy-route/StructureDefinition/hr-tenant') -> obs.extension = x "tenant";
-        qr -> obs.status = 'final' "status";
-        qr -> obs.category = create('CodeableConcept') as cv then {
-          qr -> cv.coding = create('Coding') as cd then {
-            qr -> cd.system = 'http://terminology.hl7.org/CodeSystem/observation-category' "categorySystem";
-            qr -> cd.code = 'survey' "categoryCode";
-            qr -> cd.display = 'Survey' "categoryDisplay";
-          } "categoryCoding";
-        } "category";
-        qr -> obs.code = create('CodeableConcept') as cv then {
-          qr -> cv.coding = create('Coding') as cd then {
-            qr -> cd.system = 'https://fhir.optimalhealth.org/ig/healthy-route/CodeSystem/hr-measurement' "codeSystem";
-            qr -> cd.code = 'medications-none' "codeCode";
-            qr -> cd.display = 'No current medication' "codeDisplay";
-          } "codeCoding";
-        } "code";
-        qr.subject as s -> obs.subject = s "subject";
-        qr.encounter as en -> obs.encounter = en "encounter";
-        qr.authored as t -> obs.effective = t "effective";
-        qr.author as au -> obs.performer = au "performer";
-        qr -> obs.value = true "value";
-      } "none";
-    } "current";
+  qr.item as it where (linkId = 'medications-htn') then {
+    it.answer first as a -> bundle.entry as e, e.resource = create('Observation') as obs then {
+      qr -> obs then SurveyObservation(qr, it, obs, e) "base";
+      qr -> obs.code = create('CodeableConcept') as cv then {
+        qr -> cv.coding = create('Coding') as cd then {
+          qr -> cd.system = 'https://fhir.optimalhealth.org/ig/healthy-route/CodeSystem/hr-measurement' "codeSystem";
+          qr -> cd.code = 'medications-htn' "codeCode";
+          qr -> cd.display = 'Antihypertensive medication' "codeDisplay";
+        } "codeCoding";
+      } "code";
+      a.value as v -> obs.value = v "value";
+    } "obs";
+  } "htnAnswer";
 
-    qr.item as g where (linkId = 'medicine') -> bundle.entry as e, e.resource = create('MedicationStatement') as ms then {
-      g.item as ci where (linkId = 'medicine.code') then {
+  qr.item as it where (linkId = 'medications-dm') then {
+    it.answer first as a -> bundle.entry as e, e.resource = create('Observation') as obs then {
+      qr -> obs then SurveyObservation(qr, it, obs, e) "base";
+      qr -> obs.code = create('CodeableConcept') as cv then {
+        qr -> cv.coding = create('Coding') as cd then {
+          qr -> cd.system = 'https://fhir.optimalhealth.org/ig/healthy-route/CodeSystem/hr-measurement' "codeSystem";
+          qr -> cd.code = 'medications-dm' "codeCode";
+          qr -> cd.display = 'Diabetes medication' "codeDisplay";
+        } "codeCoding";
+      } "code";
+      a.value as v -> obs.value = v "value";
+    } "obs";
+  } "dmAnswer";
+
+  qr.item as it where (linkId = 'medications-renal') then {
+    it.answer first as a -> bundle.entry as e, e.resource = create('Observation') as obs then {
+      qr -> obs then SurveyObservation(qr, it, obs, e) "base";
+      qr -> obs.code = create('CodeableConcept') as cv then {
+        qr -> cv.coding = create('Coding') as cd then {
+          qr -> cd.system = 'https://fhir.optimalhealth.org/ig/healthy-route/CodeSystem/hr-measurement' "codeSystem";
+          qr -> cd.code = 'medications-renal' "codeCode";
+          qr -> cd.display = 'Other medication relevant to renal function' "codeDisplay";
+        } "codeCoding";
+      } "code";
+      a.value as v -> obs.value = v "value";
+    } "obs";
+  } "renalAnswer";
+
+  // No to the question asked before the three.
+  qr.item as it where (linkId = 'medications-current') then {
+    it.answer first as a where (value = false) then NoMedication(qr, bundle) "none";
+  } "current";
+
+  qr.item as g where (linkId = 'medicine-htn') -> bundle.entry as e, e.resource = create('MedicationStatement') as ms then {
+    qr -> ms then Medicine(qr, g, ms, e) "base";
+    qr -> ms.category = create('CodeableConcept') as cv then {
+      qr -> cv.coding = create('Coding') as cd then {
+        qr -> cd.system = 'https://fhir.optimalhealth.org/ig/healthy-route/CodeSystem/hr-medicine-group' "groupSystem";
+        qr -> cd.code = 'antihypertensive' "groupCode";
+        qr -> cd.display = 'Antihypertensive medication' "groupDisplay";
+      } "groupCoding";
+    } "group";
+  } "htnList";
+
+  qr.item as g where (linkId = 'medicine-dm') -> bundle.entry as e, e.resource = create('MedicationStatement') as ms then {
+    qr -> ms then Medicine(qr, g, ms, e) "base";
+    qr -> ms.category = create('CodeableConcept') as cv then {
+      qr -> cv.coding = create('Coding') as cd then {
+        qr -> cd.system = 'https://fhir.optimalhealth.org/ig/healthy-route/CodeSystem/hr-medicine-group' "groupSystem";
+        qr -> cd.code = 'diabetes' "groupCode";
+        qr -> cd.display = 'Diabetes medication' "groupDisplay";
+      } "groupCoding";
+    } "group";
+  } "dmList";
+
+  qr.item as g where (linkId = 'medicine-renal') -> bundle.entry as e, e.resource = create('MedicationStatement') as ms then {
+    qr -> ms then Medicine(qr, g, ms, e) "base";
+    qr -> ms.category = create('CodeableConcept') as cv then {
+      qr -> cv.coding = create('Coding') as cd then {
+        qr -> cd.system = 'https://fhir.optimalhealth.org/ig/healthy-route/CodeSystem/hr-medicine-group' "groupSystem";
+        qr -> cd.code = 'renal' "groupCode";
+        qr -> cd.display = 'Other medication relevant to renal function' "groupDisplay";
+      } "groupCoding";
+    } "group";
+  } "renalList";
+
+  // The one list of a response saved before the three questions.
+  qr.item as g where (linkId = 'medicine') -> bundle.entry as e, e.resource = create('MedicationStatement') as ms then Medicine(qr, g, ms, e) "earlierList";
+}
+
+// No current medication, one per response.
+group NoMedication(source qr : QR, target bundle : Bundle) {
+  qr -> evaluate(qr, id.replaceMatches('/_history/.*$', '').replaceMatches('^.*/', '')) as qid then {
+    qr -> bundle.entry as e, e.resource = create('Observation') as obs then {
+      qr -> append(qid, '-medications-none') as idText, obs.id = cast(idText, 'id') "id";
+      qr -> e.fullUrl = append('Observation/', qid, '-medications-none') "fullUrl";
+      qr -> e.request as rq then {
+        qr -> rq.method = 'PUT' "method";
+        qr -> rq.url = append('Observation/', qid, '-medications-none') "url";
+      } "request";
+      qr -> obs.meta as m, m.profile = 'https://fhir.optimalhealth.org/ig/healthy-route/StructureDefinition/hr-observation' "profile";
+      qr.meta as qm then {
+        qm.tag as t -> obs.meta as m, m.tag = t "tag";
+      } "tags";
+      qr.extension as x where (url = 'https://fhir.optimalhealth.org/ig/healthy-route/StructureDefinition/hr-tenant') -> obs.extension = x "tenant";
+      qr -> obs.status = 'final' "status";
+      qr -> obs.category = create('CodeableConcept') as cv then {
+        qr -> cv.coding = create('Coding') as cd then {
+          qr -> cd.system = 'http://terminology.hl7.org/CodeSystem/observation-category' "categorySystem";
+          qr -> cd.code = 'survey' "categoryCode";
+          qr -> cd.display = 'Survey' "categoryDisplay";
+        } "categoryCoding";
+      } "category";
+      qr -> obs.code = create('CodeableConcept') as cv then {
+        qr -> cv.coding = create('Coding') as cd then {
+          qr -> cd.system = 'https://fhir.optimalhealth.org/ig/healthy-route/CodeSystem/hr-measurement' "codeSystem";
+          qr -> cd.code = 'medications-none' "codeCode";
+          qr -> cd.display = 'No current medication' "codeDisplay";
+        } "codeCoding";
+      } "code";
+      qr.subject as s -> obs.subject = s "subject";
+      qr.encounter as en -> obs.encounter = en "encounter";
+      qr.authored as t -> obs.effective = t "effective";
+      qr.author as au -> obs.performer = au "performer";
+      qr -> obs.value = true "value";
+    } "obs";
+  } "ids";
+}
+
+// One medicine on any of the lists. The children are found by the part of
+// their key after the dot, so one group serves every list.
+group Medicine(source qr : QR, source g, target ms : MedicationStatement, target e) {
+  qr -> evaluate(qr, id.replaceMatches('/_history/.*$', '').replaceMatches('^.*/', '')) as qid then {
+    g.linkId as k then {
+      g.item as ci where (linkId.endsWith('.code')) then {
         ci.answer first as ca then {
           ca.value : Coding as cv then {
-            cv.code as c -> append(qid, '-medicine-', c) as idText, ms.id = cast(idText, 'id') "id";
-            cv.code as c -> e.fullUrl = append('MedicationStatement/', qid, '-medicine-', c) "fullUrl";
+            cv.code as c -> append(qid, '-', k, '-', c) as idText, ms.id = cast(idText, 'id') "id";
+            cv.code as c -> e.fullUrl = append('MedicationStatement/', qid, '-', k, '-', c) "fullUrl";
             cv.code as c -> e.request as rq then {
               qr -> rq.method = 'PUT' "method";
-              qr -> rq.url = append('MedicationStatement/', qid, '-medicine-', c) "url";
+              qr -> rq.url = append('MedicationStatement/', qid, '-', k, '-', c) "url";
             } "request";
             cv -> ms.medication = create('CodeableReference') as cr, cr.concept = create('CodeableConcept') as concept then {
               cv -> concept.coding = cv "coding";
@@ -78,45 +178,76 @@ group HRExtractMedications(source qr : QR, target bundle : Bundle) {
           } "unlisted";
         } "answer";
       } "code";
-      qr -> ms.meta as m, m.profile = 'https://fhir.optimalhealth.org/ig/healthy-route/StructureDefinition/hr-medication-statement' "profile";
-      qr.meta as qm then {
-        qm.tag as t -> ms.meta as m, m.tag = t "tag";
-      } "tags";
-      qr.extension as x where (url = 'https://fhir.optimalhealth.org/ig/healthy-route/StructureDefinition/hr-tenant') -> ms.extension = x "tenant";
-      qr -> ms.status = 'recorded' "status";
-      qr.subject as s -> ms.subject = s "subject";
-      qr.encounter as en -> ms.encounter = en "encounter";
-      qr.authored as t -> ms.dateAsserted = t "asserted";
-      qr.author as au -> ms.informationSource = au "source";
-      qr -> ms.dosage as dos then {
-        g.item as ri where (linkId = 'medicine.route') then {
-          ri.answer first as ra then {
-            ra.value as rv -> dos.route = create('CodeableConcept') as concept, concept.coding = rv "route";
-          } "answer";
-        } "routeItem";
-        g.item as fi where (linkId = 'medicine.frequency') then {
-          fi.answer first as fa then {
-            fa.value as fv -> dos.timing as tm, tm.code = create('CodeableConcept') as concept, concept.coding = fv "frequency";
-          } "answer";
-        } "frequencyItem";
-      } "dosage";
-      g.item as si where (linkId = 'medicine.strength') then {
-        si.answer first as sa then {
-          sa.value as sv -> ms.note as n, n.text = append(sv, ', strength as recorded') "strength";
-        } "answer";
-      } "strengthItem";
-      g.item as fo where (linkId = 'medicine.form') then {
-        fo.answer first as fa then {
-          fa.value as fv then {
-            fv.display as d -> ms.note as n, n.text = append(d, ', form as recorded') "form";
-          } "coding";
-        } "answer";
-      } "formItem";
-      g.item as re where (linkId = 'medicine.reason') then {
-        re.answer first as ra then {
-          ra.value as rv -> ms.reason = create('CodeableReference') as cr, cr.concept = create('CodeableConcept') as concept, concept.text = rv "reason";
-        } "answer";
-      } "reasonItem";
-    } "medicine";
-  } "response";
+    } "key";
+  } "ids";
+  qr -> ms.meta as m, m.profile = 'https://fhir.optimalhealth.org/ig/healthy-route/StructureDefinition/hr-medication-statement' "profile";
+  qr.meta as qm then {
+    qm.tag as t -> ms.meta as m, m.tag = t "tag";
+  } "tags";
+  qr.extension as x where (url = 'https://fhir.optimalhealth.org/ig/healthy-route/StructureDefinition/hr-tenant') -> ms.extension = x "tenant";
+  qr -> ms.status = 'recorded' "status";
+  qr.subject as s -> ms.subject = s "subject";
+  qr.encounter as en -> ms.encounter = en "encounter";
+  qr.authored as t -> ms.dateAsserted = t "asserted";
+  qr.author as au -> ms.informationSource = au "source";
+  qr -> ms.dosage as dos then {
+    g.item as ri where (linkId.endsWith('.route')) then {
+      ri.answer first as ra then {
+        ra.value as rv -> dos.route = create('CodeableConcept') as concept, concept.coding = rv "route";
+      } "answer";
+    } "routeItem";
+    g.item as fi where (linkId.endsWith('.frequency')) then {
+      fi.answer first as fa then {
+        fa.value as fv -> dos.timing as tm, tm.code = create('CodeableConcept') as concept, concept.coding = fv "frequency";
+      } "answer";
+    } "frequencyItem";
+  } "dosage";
+  g.item as si where (linkId.endsWith('.strength')) then {
+    si.answer first as sa then {
+      sa.value as sv -> ms.note as n, n.text = append(sv, ', strength as recorded') "strength";
+    } "answer";
+  } "strengthItem";
+  g.item as fo where (linkId.endsWith('.form')) then {
+    fo.answer first as fa then {
+      fa.value as fv then {
+        fv.display as d -> ms.note as n, n.text = append(d, ', form as recorded') "form";
+      } "coding";
+    } "answer";
+  } "formItem";
+  g.item as re where (linkId.endsWith('.reason')) then {
+    re.answer first as ra then {
+      ra.value as rv -> ms.reason = create('CodeableReference') as cr, cr.concept = create('CodeableConcept') as concept, concept.text = rv "reason";
+    } "answer";
+  } "reasonItem";
+}
+
+// The parts every answer's Observation shares: its id and request from the
+// response and the item's key, the response's tags, tenant, subject, encounter,
+// time and author, and category survey.
+group SurveyObservation(source qr : QR, source it, target obs : Observation, target e) {
+  qr -> evaluate(qr, id.replaceMatches('/_history/.*$', '').replaceMatches('^.*/', '')) as qid then {
+    it.linkId as k -> append(qid, '-', k) as idText, obs.id = cast(idText, 'id') "id";
+    it.linkId as k -> e.fullUrl = append('Observation/', qid, '-', k) "fullUrl";
+    it.linkId as k -> e.request as rq then {
+      qr -> rq.method = 'PUT' "method";
+      qr -> rq.url = append('Observation/', qid, '-', k) "url";
+    } "request";
+  } "ids";
+  qr -> obs.meta as m, m.profile = 'https://fhir.optimalhealth.org/ig/healthy-route/StructureDefinition/hr-observation' "profile";
+  qr.meta as qm then {
+    qm.tag as t -> obs.meta as m, m.tag = t "tag";
+  } "tags";
+  qr.extension as x where (url = 'https://fhir.optimalhealth.org/ig/healthy-route/StructureDefinition/hr-tenant') -> obs.extension = x "tenant";
+  qr -> obs.status = 'final' "status";
+  qr -> obs.category = create('CodeableConcept') as cv then {
+    qr -> cv.coding = create('Coding') as cd then {
+      qr -> cd.system = 'http://terminology.hl7.org/CodeSystem/observation-category' "surveySystem";
+      qr -> cd.code = 'survey' "surveyCode";
+      qr -> cd.display = 'Survey' "surveyDisplay";
+    } "surveyCoding";
+  } "survey";
+  qr.subject as s -> obs.subject = s "subject";
+  qr.encounter as en -> obs.encounter = en "encounter";
+  qr.authored as t -> obs.effective = t "effective";
+  qr.author as au -> obs.performer = au "performer";
 }
