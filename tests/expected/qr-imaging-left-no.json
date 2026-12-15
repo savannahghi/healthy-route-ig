@@ -21,12 +21,6 @@
           }
         ],
         "id": "qr-imaging-0002-imaging-study",
-        "identifier": [
-          {
-            "system": "https://fhir.optimalhealth.org/sid/optomed-pack",
-            "value": "OPT-2610-0056"
-          }
-        ],
         "meta": {
           "profile": [
             "https://fhir.optimalhealth.org/ig/healthy-route/StructureDefinition/hr-imaging-study"
@@ -70,6 +64,17 @@
         "series": [
           {
             "description": "Right eye",
+            "instance": [
+              {
+                "sopClass": {
+                  "code": "urn:oid:1.2.840.10008.5.1.4.1.1.77.1.5.1",
+                  "display": "Ophthalmic Photography 8 Bit Image Storage",
+                  "system": "urn:ietf:rfc:3986"
+                },
+                "title": "OPT20261002-110338-0001.jpg",
+                "uid": "qr-imaging-0002-R-1"
+              }
+            ],
             "laterality": {
               "coding": [
                 {
@@ -88,7 +93,7 @@
                 }
               ]
             },
-            "uid": "OPT-2610-0056-R"
+            "uid": "qr-imaging-0002-R"
           }
         ],
         "started": "2026-10-02T11:05:00+03:00",

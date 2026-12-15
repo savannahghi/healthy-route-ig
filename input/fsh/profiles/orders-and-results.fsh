@@ -110,6 +110,11 @@ Description: "What a laboratory returned for one participant, gathering the indi
 * presentedForm ^comment = "The laboratory's own document, where one is returned. Held as an attachment here rather than as a DocumentReference, because it has no life independent of this report."
 
 
+Invariant: hr-imaging-series
+Description: "A study whose images are available has at least one series."
+Expression: "status = 'available' implies series.exists()"
+Severity: #error
+
 Profile: HRImagingStudy
 Parent: ImagingStudy
 Id: hr-imaging-study
@@ -118,6 +123,8 @@ Description: "The retinal photographs taken from one participant, one series per
 * ^status = #draft
 * ^experimental = false
 * ^purpose = "Describes the images the algorithm under validation consumes. This resource is metadata: it records which eye, when, on what device and by whom, and points at where the pixel data is held. It is the only resource in the guide whose subject matter is the study's actual input rather than its comparator."
+
+* obeys hr-imaging-series
 
 * extension contains HRTenant named tenant 1..1 MS
 * extension[tenant] ^short = "Owning site tenant"
@@ -142,8 +149,8 @@ Description: "The retinal photographs taken from one participant, one series per
 * referrer MS
 * referrer only Reference(HRPractitioner)
 
-* series 1..* MS
-* series ^requirements = "The protocols photograph both eyes, so a conforming study ordinarily carries two series. One is permitted because a capture can fail on the day, and a study recording a single usable eye is a truthful record where a study asserting two would not be."
+* series MS
+* series ^requirements = "The protocols photograph both eyes, so a study whose images are available ordinarily carries two series. One is permitted because a capture can fail on the day, and a study recording a single usable eye is a truthful record where a study asserting two would not be. A study still registered, before either eye is answered, or cancelled, with both eyes answered No, carries none."
 * series.uid 1..1 MS
 * series.modality 1..1 MS
 * series.laterality 1..1 MS
@@ -153,6 +160,9 @@ Description: "The retinal photographs taken from one participant, one series per
 * series.bodySite MS
 * series.performer MS
 * series.instance MS
+* series.instance.title MS
+* series.instance.title ^short = "The image's file name, as the device exported it"
+* series.instance.title ^comment = "The file name is how the image is found in the device's cloud storage. It is recorded as typed, and nothing reads the eye from it: the series' laterality says which eye."
 * series.numberOfInstances MS
 * series.description MS
 
