@@ -53,6 +53,9 @@ Description: "Codes for the questions on the visit forms that LOINC does not cov
 
 // Medications
 * #medications-none "No current medication" "The participant takes no medication at present. Recorded so that an absent medication list is distinguishable from one not yet taken."
+* #medications-htn "Antihypertensive medication" "The participant takes medication for high blood pressure at present. True or false."
+* #medications-dm "Diabetes medication" "The participant takes medication for diabetes at present. True or false."
+* #medications-renal "Other medication relevant to renal function" "The participant takes, at present, medication other than for blood pressure or diabetes that bears on kidney function. True or false."
 
 // Blood pressure
 * #bp-position "Blood pressure reading position" "Whether the reading was taken before or after retinal capture, for the reading the protocol allows either side of it. Carried on the reading as an extension."

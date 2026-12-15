@@ -157,37 +157,42 @@ Description: "Conditions and exposures, as the participant reports them. The pre
 
 
 // --- Measure: medications ------------------------------------------------------
+//
+// The same three questions as Uganda's, each opening its own list, with
+// Ghana's shorter medicine: no form, route or frequency. The question asked
+// before the three and its list are kept hidden, as in Uganda; see
+// questionnaires-ug.fsh.
 
-Instance: HRMedicationsGH
-InstanceOf: Questionnaire
-Usage: #definition
-Title: "Measure: medications, Ghana"
-Description: "The participant's current medication list. The protocol counts treatment for high blood pressure towards hypertension, so the list is asked at every visit; the strength and what a medicine is taken for help tell a treatment apart."
-* insert HRForm(hr-medications-gh, HRMedicationsGH, Measure: medications\, Ghana, HRExtractMedications, HR-GH, Healthy Route Ghana)
-
-* item[+].linkId = "medications-current"
-* item[=].text = "Currently taking any medication"
-* item[=].type = #boolean
-* item[=].required = true
-* item[+].linkId = "medicine"
-* item[=].text = "Medicine"
-* item[=].type = #group
-* item[=].repeats = true
-* item[=].enableWhen[+].question = "medications-current"
-* item[=].enableWhen[=].operator = #=
-* item[=].enableWhen[=].answerBoolean = true
-* item[=].item[+].linkId = "medicine.code"
+// One medicine on a list, as Ghana asks it, inside the group just added.
+RuleSet: MedicineGH(group)
+* item[=].item[+].linkId = "{group}.code"
 * item[=].item[=].text = "Medication name"
 * item[=].item[=].type = #coding
 * item[=].item[=].required = true
 * item[=].item[=].answerValueSet = "https://fhir.optimalhealth.org/ValueSet/hr-medicine"
 * item[=].item[=].answerConstraint = #optionsOrString
-* item[=].item[+].linkId = "medicine.strength"
+* item[=].item[+].linkId = "{group}.strength"
 * item[=].item[=].text = "Strength"
 * item[=].item[=].type = #string
-* item[=].item[+].linkId = "medicine.reason"
+* item[=].item[+].linkId = "{group}.reason"
 * item[=].item[=].text = "Taken for"
 * item[=].item[=].type = #string
+
+Instance: HRMedicationsGH
+InstanceOf: Questionnaire
+Usage: #definition
+Title: "Measure: medications, Ghana"
+Description: "The participant's current medication list, under three questions: antihypertensive medication, diabetes medication, and other medication relevant to renal function. The protocol counts treatment for high blood pressure towards hypertension, so the list is asked at every visit; the strength and what a medicine is taken for help tell a treatment apart."
+* insert HRForm(hr-medications-gh, HRMedicationsGH, Measure: medications\, Ghana, HRExtractMedications, HR-GH, Healthy Route Ghana)
+
+* insert MedicineQuestion(htn, Antihypertensive medication, medicine-htn, Antihypertensive medicine)
+* insert MedicineGH(medicine-htn)
+* insert MedicineQuestion(dm, Diabetes medication, medicine-dm, Diabetes medicine)
+* insert MedicineGH(medicine-dm)
+* insert MedicineQuestion(renal, Other medication relevant to renal function, medicine-renal, Medicine relevant to renal function)
+* insert MedicineGH(medicine-renal)
+* insert EarlierMedicine
+* insert MedicineGH(medicine)
 
 
 // --- Measure: vitals ----------------------------------------------------------

@@ -6,6 +6,26 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The Uganda and Ghana medications forms ask the Uganda case report form's
+  three questions (v2.1, section C): antihypertensive medication, diabetes
+  medication, and other medication relevant to renal function. A Yes to each
+  opens its own list, keyed `medicine-htn`, `medicine-dm` and `medicine-renal`.
+  Each answer is an Observation under its new code in the measurement system,
+  and each medicine a MedicationStatement whose category, from the new medicine
+  group code system, names its list. A No to all three is not recorded as no
+  current medication, since the form asks about no other medicine.
+  - The question asked before, whether the participant takes any medication,
+    and its list stay on the form hidden and no longer required, so a response
+    saved before the change still reads against the form and maps as it did. No
+    question on the form is marked required now, so a response saved before
+    the three still validates against the form it names.
+  - The case report form's question with the blood pressure readings, whether
+    the participant takes antihypertensive medication, is not asked again on
+    the vitals forms; the medications form's answer is the one recorded.
+  - The forms keep their sign-off status, optional in Uganda and required in
+    Ghana, and the guide's version stays 0.2.0. The study service matches a
+    saved response to its form by canonical and version, so a new version would
+    leave every open visit's forms unsaved.
 - The Uganda and Ghana imaging forms no longer ask an Optomed pack ID. The
   device files each eye's image on its own, and nothing identifies both, so each
   form asks instead for the right and the left eye's image file name, each
@@ -19,6 +39,9 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The imaging map's description in the guide still said it wrote one
+  ImagingStudy for the pack; it now says what the map has written since the
+  pack ID came out.
 - The imaging map gave a response with neither eye answered no status, and a
   response with both eyes No a cancelled study with no series, which
   HRImagingStudy refused. The study is now registered until an eye is answered,

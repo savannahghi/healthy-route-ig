@@ -1,0 +1,173 @@
+{
+  "resourceType": "QuestionnaireResponse",
+  "id": "qr-medications-groups-0001",
+  "meta": {
+    "tag": [
+      {
+        "system": "https://fhir.optimalhealth.org/tag/study",
+        "code": "0192f7a0-0000-7000-8000-00000000c001"
+      },
+      {
+        "system": "https://fhir.optimalhealth.org/tag/site",
+        "code": "0192f7a0-0000-7000-8000-00000000e001"
+      },
+      {
+        "system": "https://fhir.optimalhealth.org/tag/participant",
+        "code": "0192f7a0-0000-7000-8000-000000001001"
+      },
+      {
+        "system": "https://fhir.optimalhealth.org/tag/visit",
+        "code": "0192f7b1-0000-7000-8000-000000000a01"
+      }
+    ]
+  },
+  "extension": [
+    {
+      "url": "https://fhir.optimalhealth.org/ig/healthy-route/StructureDefinition/hr-tenant",
+      "valueIdentifier": {
+        "system": "https://example.org/sid/tenant",
+        "value": "site-a"
+      }
+    }
+  ],
+  "questionnaire": "https://fhir.optimalhealth.org/ig/healthy-route/Questionnaire/hr-medications-ug|0.2.0",
+  "status": "completed",
+  "subject": {
+    "reference": "Patient/ExampleParticipant",
+    "type": "Patient"
+  },
+  "encounter": {
+    "reference": "Encounter/ExampleScreeningVisit",
+    "type": "Encounter"
+  },
+  "authored": "2026-10-02T09:10:00+03:00",
+  "author": {
+    "reference": "Practitioner/ExampleStudyNurse",
+    "type": "Practitioner",
+    "display": "Example study nurse"
+  },
+  "item": [
+    {
+      "linkId": "medications-htn",
+      "answer": [
+        {
+          "valueBoolean": true
+        }
+      ]
+    },
+    {
+      "linkId": "medicine-htn",
+      "item": [
+        {
+          "linkId": "medicine-htn.code",
+          "answer": [
+            {
+              "valueCoding": {
+                "system": "https://fhir.optimalhealth.org/CodeSystem/hr-medicine",
+                "code": "GE-10210",
+                "display": "Amlodipine 5mg tablet"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "medicine-htn.strength",
+          "answer": [
+            {
+              "valueString": "5 mg"
+            }
+          ]
+        },
+        {
+          "linkId": "medicine-htn.form",
+          "answer": [
+            {
+              "valueCoding": {
+                "system": "https://fhir.optimalhealth.org/ig/healthy-route/CodeSystem/hr-dose-form",
+                "code": "tablet",
+                "display": "Tablet"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "medicine-htn.route",
+          "answer": [
+            {
+              "valueCoding": {
+                "system": "https://fhir.optimalhealth.org/ig/healthy-route/CodeSystem/hr-medicine-route",
+                "code": "oral",
+                "display": "Oral"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "medicine-htn.frequency",
+          "answer": [
+            {
+              "valueCoding": {
+                "system": "https://fhir.optimalhealth.org/ig/healthy-route/CodeSystem/hr-medicine-frequency",
+                "code": "once-daily",
+                "display": "Once a day"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "medications-dm",
+      "answer": [
+        {
+          "valueBoolean": true
+        }
+      ]
+    },
+    {
+      "linkId": "medicine-dm",
+      "item": [
+        {
+          "linkId": "medicine-dm.code",
+          "answer": [
+            {
+              "valueString": "Metformin 500 mg"
+            }
+          ]
+        },
+        {
+          "linkId": "medicine-dm.route",
+          "answer": [
+            {
+              "valueCoding": {
+                "system": "https://fhir.optimalhealth.org/ig/healthy-route/CodeSystem/hr-medicine-route",
+                "code": "oral",
+                "display": "Oral"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "medicine-dm.frequency",
+          "answer": [
+            {
+              "valueCoding": {
+                "system": "https://fhir.optimalhealth.org/ig/healthy-route/CodeSystem/hr-medicine-frequency",
+                "code": "twice-daily",
+                "display": "Twice a day"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "medications-renal",
+      "answer": [
+        {
+          "valueBoolean": false
+        }
+      ]
+    }
+  ]
+}

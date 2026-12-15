@@ -57,13 +57,21 @@ resources:
     name: "Example response: laboratory results"
     description: "Results in the units the laboratory reported, creatinine in umol/L, and a trace on the urine dipstick."
     exampleBoolean: true
-  QuestionnaireResponse/qr-medications-0001:
+  QuestionnaireResponse/qr-medications-groups-0001:
     name: "Example response: medications"
-    description: "Two medicines, one from the catalogue and one the catalogue does not list."
+    description: "Antihypertensive and diabetes medication and none relevant to renal function; one medicine from the catalogue and one it does not list."
+    exampleBoolean: true
+  QuestionnaireResponse/qr-medications-groups-none-0001:
+    name: "Example response: medications, none"
+    description: "No to all three questions. No list opens, and no current medication is not recorded: the form does not ask about other medicines."
+    exampleBoolean: true
+  QuestionnaireResponse/qr-medications-0001:
+    name: "Example response: medications, before the three questions"
+    description: "Saved when the form asked only whether the participant takes any medication: two medicines, one from the catalogue and one the catalogue does not list."
     exampleBoolean: true
   QuestionnaireResponse/qr-medications-0002:
-    name: "Example response: medications"
-    description: "No current medication."
+    name: "Example response: medications, none, before the three questions"
+    description: "Saved when the form asked only whether the participant takes any medication: no current medication."
     exampleBoolean: true
   QuestionnaireResponse/qr-imaging-0001:
     name: "Example response: imaging"
@@ -97,9 +105,13 @@ resources:
     name: "Example response: history, Ghana"
     description: "Hypertension and CKD reported; a past drinker who has never smoked."
     exampleBoolean: true
-  QuestionnaireResponse/qr-medications-gh-0001:
+  QuestionnaireResponse/qr-medications-groups-gh-0001:
     name: "Example response: medications, Ghana"
-    description: "One medicine from the catalogue, with its strength and what it is taken for."
+    description: "An antihypertensive from the catalogue and a medicine relevant to renal function it does not list, each with what it is taken for."
+    exampleBoolean: true
+  QuestionnaireResponse/qr-medications-gh-0001:
+    name: "Example response: medications, Ghana, before the three questions"
+    description: "Saved when the form asked only whether the participant takes any medication: one medicine from the catalogue, with its strength and what it is taken for."
     exampleBoolean: true
   QuestionnaireResponse/qr-vitals-gh-0001:
     name: "Example response: vitals, Ghana"
@@ -127,7 +139,7 @@ resources:
     description: "An Observation per answer, and a Condition for each of diabetes, hypertension and chronic kidney disease answered Yes."
   StructureMap/HRExtractMedications:
     name: "Extract the medications form"
-    description: "No current medication as an Observation; each medicine as a MedicationStatement against the catalogue code."
+    description: "Each of the three questions as an Observation, and no current medication when a response saved before them answered No; each medicine as a MedicationStatement against the catalogue code, with the list it was given on as its category."
   StructureMap/HRExtractDietActivity:
     name: "Extract the diet and activity form (retired)"
     description: "An Observation per answer; the derived values are the rule set's."
@@ -139,7 +151,7 @@ resources:
     description: "Two specimens, an Observation per result in the reported unit with the LOINC code chosen by the unit, and a report gathering them."
   StructureMap/HRExtractImaging:
     name: "Extract the imaging form"
-    description: "One ImagingStudy for the pack with a series per eye captured, and the four answers as Observations."
+    description: "One ImagingStudy per response: registered until an eye is answered, available once one is Yes, cancelled when both are No. A series per eye captured, with its image file name as the title of its one instance; the four answers as Observations."
 
 # Explicit so that page titles are controlled here rather than inferred from
 # the first heading of each file.

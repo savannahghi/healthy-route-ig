@@ -78,3 +78,26 @@ Description: "How often a medicine is taken."
 * ^status = #draft
 * ^experimental = false
 * include codes from system HRMedicineFrequencyCS
+
+// Which of the medications form's lists a medicine was given on. A medicine
+// recorded before the form asked the three questions, when every medicine went
+// on one list, carries no group.
+CodeSystem: HRMedicineGroupCS
+Id: hr-medicine-group
+Title: "Medicine Group"
+Description: "The question on the medications form whose list a medicine was given on."
+* ^status = #draft
+* ^experimental = false
+* ^caseSensitive = true
+* ^content = #complete
+* #antihypertensive "Antihypertensive medication"
+* #diabetes "Diabetes medication"
+* #renal "Other medication relevant to renal function"
+
+ValueSet: HRMedicineGroupVS
+Id: hr-medicine-group-vs
+Title: "Medicine Group Value Set"
+Description: "The question on the medications form whose list a medicine was given on."
+* ^status = #draft
+* ^experimental = false
+* include codes from system HRMedicineGroupCS

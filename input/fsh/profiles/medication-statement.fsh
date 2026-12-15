@@ -21,6 +21,11 @@ Description: "One medicine the participant reports taking at the time of the vis
 * status 1..1 MS
 * status ^comment = "Recorded. The statement records what the participant said, and nothing in this study verifies it."
 
+* category MS
+* category from HRMedicineGroupVS (extensible)
+* category ^short = "The question on the medications form whose list it was given on"
+* category ^comment = "Antihypertensive, diabetes, or other medication relevant to renal function. A medicine recorded before the form asked the three questions, when every medicine went on one list, has none."
+
 * medication 1..1 MS
 * medication.concept 1..1 MS
 * medication.concept ^short = "The catalogue entry"

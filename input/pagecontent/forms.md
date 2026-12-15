@@ -47,6 +47,31 @@ the medications form is optional. In Ghana the socio-demographics form is
 optional, so a visit is not held for it; the medications form is not, because
 the Ghana protocol counts treatment towards hypertension.
 
+### The medications form's three questions
+
+Both countries' medications forms ask what the Uganda case report form (v2.1,
+section C) asks: antihypertensive medication, diabetes medication, and other
+medication relevant to renal function. Each is a Yes or No, and a Yes opens its
+own list of medicines, picked from the catalogue as before. A medicine is
+recorded with its list as its category, so treatment for high blood pressure or
+diabetes can be read off the record without knowing every medicine's
+therapeutic class. A No to all three is not recorded as no current medication,
+because the form does not ask about any other medicine.
+
+The case report form asks again, with the blood pressure readings, whether the
+participant takes antihypertensive medication. The vitals forms do not ask it a
+second time: the medications form's answer is the one recorded, as the
+`medications-htn` Observation, and the study service refuses to sign a visit
+whose forms answer one question two ways.
+
+Before the three questions, the form asked one, whether the participant takes
+any medication, and put every medicine on one list. That question and its list
+stay on the form, hidden, so a response saved before the change still reads
+against the form and still maps. Neither the three questions nor the earlier
+one is marked required, since a response saved before the three would
+otherwise not be valid against its form. The forms keep their
+sign-off status: optional in Uganda, required in Ghana.
+
 ### Keys are codes
 
 Every leaf item's `linkId` is the code its answer becomes: a LOINC code where
@@ -60,7 +85,9 @@ and nobody maintains a second table.
 Inside a numbered or repeating group the key is the group's key, a dot, then
 the code: the three blood pressure readings are `bp-reading-1.8480-6`,
 `bp-reading-2.8480-6` and `bp-reading-3.8480-6`, and a medicine is
-`medicine.code`, `medicine.route` and so on. A result whose unit the
+`medicine.code`, `medicine.route` and so on, or `medicine-htn.code`,
+`medicine-dm.code` and `medicine-renal.code` on the antihypertensive, diabetes
+and renal lists. A result whose unit the
 laboratory chooses has a sibling item for the unit, `2160-0.unit`, and the map
 picks the LOINC code from it: a creatinine reported in `umol/L` becomes
 `14682-9`, one in `mg/dL` becomes `2160-0`.
@@ -155,7 +182,7 @@ commits, by the response's tag.
 | Eligibility | An Observation per criterion; the documented eGFR dated by the day it was documented. The outcome and the cohort are the rule set's. |
 | Socio-demographics | An Observation per answer, category survey. An ethnicity answered other keeps the group the participant named as the value's text. |
 | History | An Observation per answer, category survey; alcohol and smoking also social history. A Yes to diabetes, hypertension or CKD is also an [HRCondition](StructureDefinition-hr-condition.html), unconfirmed, with the answer as its evidence. |
-| Medications | No current medication is one Observation. Each medicine is an [HRMedicationStatement](StructureDefinition-hr-medication-statement.html) against the catalogue code, with route and frequency on the study's scales; strength and form as notes. |
+| Medications | An Observation per answer to the three questions, category survey, and no current medication as one more when a response saved before them answered No. Each medicine is an [HRMedicationStatement](StructureDefinition-hr-medication-statement.html) against the catalogue code, with the list it was given on as its category, route and frequency on the study's scales, and strength and form as notes. |
 | Diet and activity (retired) | Served to no study since 0.2.0. Its map still turns a response recorded before then into an Observation per typed answer, category survey, and one per calculated item, also derived. |
 | Vitals | Three [HRBloodPressure](StructureDefinition-hr-blood-pressure.html) readings, each timed by its own item, numbered, with the monitor and, on reading two, the position as extensions. The time of retinal capture as its own Observation. The mean blood pressure, also derived. Ghana's form gives the three readings and their mean only. |
 | Laboratory | Two [HRSpecimen](StructureDefinition-hr-specimen.html) resources dated by the sample item; an Observation per result in the reported unit, with the LOINC code chosen by the unit, and the dipstick under `20454-5` on the urine specimen; an [HRDiagnosticReport](StructureDefinition-hr-diagnostic-report.html) gathering them. The converted creatinine, the age and sex the eGFR uses, and the eGFR, which alone is also derived. |
