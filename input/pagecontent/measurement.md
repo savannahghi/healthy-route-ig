@@ -169,10 +169,18 @@ records which eye, when, and where the pixel data is held — it is not the imag
 It is the only thing distinguishing two otherwise identical series, and a
 prediction attributed to the wrong eye is not detectable after the fact.
 
-`series` is `1..*` rather than `2..*`. The protocols photograph both eyes, so a
-conforming study ordinarily carries two — but a capture can fail on the day, and a
-study recording a single usable eye is a truthful record where one asserting two
-would not be.
+A study whose images are available has at least one series (`hr-imaging-series`)
+rather than two. The protocols photograph both eyes, so it ordinarily carries two —
+but a capture can fail on the day, and a study recording a single usable eye is a
+truthful record where one asserting two would not be. A study saved before either
+eye is answered is `registered`, and one with both eyes answered No is
+`cancelled`; neither has a series.
+
+Each eye's image is a file of its own on the device, and there is no identifier
+covering both. The file name the device exported is the `title` of its series'
+one instance, recorded as typed; the series' laterality, not the name, says which
+eye. The series and instance uids are made from the response's id, so a re-save
+writes the same ones.
 
 `started` is required because one protocol times its blood pressure readings
 relative to this moment. The interval is meaningless unless both carry a time.

@@ -1,9 +1,12 @@
 
-// One ImagingStudy for the pack, with a series for each eye answered Yes, and
+// One ImagingStudy per response, with a series for each eye answered Yes, and
 // the four answers kept as Observations so the screen-failure rule reads them
-// plainly. The time of retinal capture dates the study. In Uganda the vitals
-// form asks it too and writes it as an Observation; Ghana asks it only here,
-// so the study's start is where it is kept.
+// plainly. Each eye's image file name, as the device exported it, is the title
+// of its series' one instance. The study is registered until an eye is
+// answered, available once one is Yes, and cancelled when both are No. The
+// time of retinal capture dates the study. In Uganda the vitals form asks it
+// too and writes it as an Observation; Ghana asks it only here, so the study's
+// start is where it is kept.
 
 map "https://fhir.optimalhealth.org/ig/healthy-route/StructureMap/HRExtractImaging" = "HRExtractImaging"
 
@@ -16,80 +19,99 @@ group HRExtractImaging(source qr : QR, target bundle : Bundle) {
   qr -> bundle.type = 'transaction' "type";
 
   qr -> evaluate(qr, id.replaceMatches('/_history/.*$', '').replaceMatches('^.*/', '')) as qid then {
-    qr.item as pi where (linkId = 'pack-id') then {
-      pi.answer first as pa then {
-        pa.value as pack -> bundle.entry as e, e.resource = create('ImagingStudy') as st then {
-          qr -> append(qid, '-imaging-study') as idText, st.id = cast(idText, 'id') "id";
-          qr -> e.fullUrl = append('ImagingStudy/', qid, '-imaging-study') "fullUrl";
-          qr -> e.request as rq then {
-            qr -> rq.method = 'PUT' "method";
-            qr -> rq.url = append('ImagingStudy/', qid, '-imaging-study') "url";
-          } "request";
-          qr -> st.meta as m, m.profile = 'https://fhir.optimalhealth.org/ig/healthy-route/StructureDefinition/hr-imaging-study' "profile";
-          qr.meta as qm then {
-            qm.tag as t -> st.meta as m, m.tag = t "tag";
-          } "tags";
-          qr.extension as x where (url = 'https://fhir.optimalhealth.org/ig/healthy-route/StructureDefinition/hr-tenant') -> st.extension = x "tenant";
-          pack -> st.identifier as ident then {
-            qr -> ident.system = 'https://fhir.optimalhealth.org/sid/optomed-pack' "system";
-            pack -> ident.value = pack "value";
-          } "identifier";
-          qr where (item.where(linkId = 'images-right').answer.value = true or item.where(linkId = 'images-left').answer.value = true) -> st.status = 'available' "available";
-          qr where ((item.where(linkId = 'images-right').answer.value = true or item.where(linkId = 'images-left').answer.value = true).not()) -> st.status = 'cancelled' "cancelled";
-          qr -> st.modality = create('CodeableConcept') as cv then {
-            qr -> cv.coding = create('Coding') as cd then {
-              qr -> cd.system = 'http://dicom.nema.org/resources/ontology/DCM' "modalitySystem";
-              qr -> cd.code = 'OP' "modalityCode";
-              qr -> cd.display = 'Ophthalmic Photography' "modalityDisplay";
-            } "modalityCoding";
-          } "modality";
-          qr.subject as s -> st.subject = s "subject";
-          qr.encounter as en -> st.encounter = en "encounter";
-          qr.item as ti where (linkId = 'retinal-capture-time') then {
-            ti.answer first as ta then { ta.value as tv -> st.started = tv "started"; } "answer";
-          } "started";
-          qr.item as r where (linkId = 'images-right' and answer.value = true) -> st.series as ser then {
-            pack -> append(pack, '-R') as uidText, ser.uid = cast(uidText, 'id') "uid";
-            qr -> ser.modality = create('CodeableConcept') as cv then {
-              qr -> cv.coding = create('Coding') as cd then {
-                qr -> cd.system = 'http://dicom.nema.org/resources/ontology/DCM' "modalitySystem";
-                qr -> cd.code = 'OP' "modalityCode";
-                qr -> cd.display = 'Ophthalmic Photography' "modalityDisplay";
-              } "modalityCoding";
-            } "modality";
-            qr -> ser.laterality = create('CodeableConcept') as cv then {
-              qr -> cv.coding = create('Coding') as cd then {
-                qr -> cd.system = 'https://fhir.optimalhealth.org/ig/healthy-route/CodeSystem/hr-eye' "lateralitySystem";
-                qr -> cd.code = 'right' "lateralityCode";
-                qr -> cd.display = 'Right eye' "lateralityDisplay";
-              } "lateralityCoding";
-            } "laterality";
-            qr -> ser.description = 'Right eye' "description";
-          } "right";
-          qr.item as l where (linkId = 'images-left' and answer.value = true) -> st.series as ser then {
-            pack -> append(pack, '-L') as uidText, ser.uid = cast(uidText, 'id') "uid";
-            qr -> ser.modality = create('CodeableConcept') as cv then {
-              qr -> cv.coding = create('Coding') as cd then {
-                qr -> cd.system = 'http://dicom.nema.org/resources/ontology/DCM' "modalitySystem";
-                qr -> cd.code = 'OP' "modalityCode";
-                qr -> cd.display = 'Ophthalmic Photography' "modalityDisplay";
-              } "modalityCoding";
-            } "modality";
-            qr -> ser.laterality = create('CodeableConcept') as cv then {
-              qr -> cv.coding = create('Coding') as cd then {
-                qr -> cd.system = 'https://fhir.optimalhealth.org/ig/healthy-route/CodeSystem/hr-eye' "lateralitySystem";
-                qr -> cd.code = 'left' "lateralityCode";
-                qr -> cd.display = 'Left eye' "lateralityDisplay";
-              } "lateralityCoding";
-            } "laterality";
-            qr -> ser.description = 'Left eye' "description";
-          } "left";
-          qr.item as ri where (linkId = 'images-reason') then {
-            ri.answer first as ra then { ra.value as rv -> st.note as n, n.text = rv "note"; } "answer";
-          } "reason";
-        } "study";
-      } "answer";
-    } "pack";
+    qr -> bundle.entry as e, e.resource = create('ImagingStudy') as st then {
+      qr -> append(qid, '-imaging-study') as idText, st.id = cast(idText, 'id') "id";
+      qr -> e.fullUrl = append('ImagingStudy/', qid, '-imaging-study') "fullUrl";
+      qr -> e.request as rq then {
+        qr -> rq.method = 'PUT' "method";
+        qr -> rq.url = append('ImagingStudy/', qid, '-imaging-study') "url";
+      } "request";
+      qr -> st.meta as m, m.profile = 'https://fhir.optimalhealth.org/ig/healthy-route/StructureDefinition/hr-imaging-study' "profile";
+      qr.meta as qm then {
+        qm.tag as t -> st.meta as m, m.tag = t "tag";
+      } "tags";
+      qr.extension as x where (url = 'https://fhir.optimalhealth.org/ig/healthy-route/StructureDefinition/hr-tenant') -> st.extension = x "tenant";
+      qr where (item.where((linkId = 'images-right' or linkId = 'images-left') and answer.value = true).exists()) -> st.status = 'available' "available";
+      qr where (item.where(linkId = 'images-right' and answer.value = false).exists() and item.where(linkId = 'images-left' and answer.value = false).exists()) -> st.status = 'cancelled' "cancelled";
+      qr where (item.where((linkId = 'images-right' or linkId = 'images-left') and answer.value = true).exists().not() and (item.where(linkId = 'images-right' and answer.value = false).exists() and item.where(linkId = 'images-left' and answer.value = false).exists()).not()) -> st.status = 'registered' "registered";
+      qr -> st.modality = create('CodeableConcept') as cv then {
+        qr -> cv.coding = create('Coding') as cd then {
+          qr -> cd.system = 'http://dicom.nema.org/resources/ontology/DCM' "modalitySystem";
+          qr -> cd.code = 'OP' "modalityCode";
+          qr -> cd.display = 'Ophthalmic Photography' "modalityDisplay";
+        } "modalityCoding";
+      } "modality";
+      qr.subject as s -> st.subject = s "subject";
+      qr.encounter as en -> st.encounter = en "encounter";
+      qr.item as ti where (linkId = 'retinal-capture-time') then {
+        ti.answer first as ta then { ta.value as tv -> st.started = tv "started"; } "answer";
+      } "started";
+      qr.item as r where (linkId = 'images-right' and answer.value = true) -> st.series as ser then {
+        qr -> append(qid, '-R') as uidText, ser.uid = cast(uidText, 'id') "uid";
+        qr -> ser.modality = create('CodeableConcept') as cv then {
+          qr -> cv.coding = create('Coding') as cd then {
+            qr -> cd.system = 'http://dicom.nema.org/resources/ontology/DCM' "modalitySystem";
+            qr -> cd.code = 'OP' "modalityCode";
+            qr -> cd.display = 'Ophthalmic Photography' "modalityDisplay";
+          } "modalityCoding";
+        } "modality";
+        qr -> ser.laterality = create('CodeableConcept') as cv then {
+          qr -> cv.coding = create('Coding') as cd then {
+            qr -> cd.system = 'https://fhir.optimalhealth.org/ig/healthy-route/CodeSystem/hr-eye' "lateralitySystem";
+            qr -> cd.code = 'right' "lateralityCode";
+            qr -> cd.display = 'Right eye' "lateralityDisplay";
+          } "lateralityCoding";
+        } "laterality";
+        qr -> ser.description = 'Right eye' "description";
+        qr.item as fi where (linkId = 'image-file-right') then {
+          fi.answer first as fa then {
+            fa.value as fname -> ser.instance as inst then {
+              qr -> append(qid, '-R-1') as instText, inst.uid = cast(instText, 'id') "uid";
+              qr -> inst.sopClass = create('Coding') as sc then {
+                qr -> sc.system = 'urn:ietf:rfc:3986' "sopSystem";
+                qr -> sc.code = 'urn:oid:1.2.840.10008.5.1.4.1.1.77.1.5.1' "sopCode";
+                qr -> sc.display = 'Ophthalmic Photography 8 Bit Image Storage' "sopDisplay";
+              } "sopClass";
+              fname -> inst.title = fname "title";
+            } "instance";
+          } "answer";
+        } "file";
+      } "right";
+      qr.item as l where (linkId = 'images-left' and answer.value = true) -> st.series as ser then {
+        qr -> append(qid, '-L') as uidText, ser.uid = cast(uidText, 'id') "uid";
+        qr -> ser.modality = create('CodeableConcept') as cv then {
+          qr -> cv.coding = create('Coding') as cd then {
+            qr -> cd.system = 'http://dicom.nema.org/resources/ontology/DCM' "modalitySystem";
+            qr -> cd.code = 'OP' "modalityCode";
+            qr -> cd.display = 'Ophthalmic Photography' "modalityDisplay";
+          } "modalityCoding";
+        } "modality";
+        qr -> ser.laterality = create('CodeableConcept') as cv then {
+          qr -> cv.coding = create('Coding') as cd then {
+            qr -> cd.system = 'https://fhir.optimalhealth.org/ig/healthy-route/CodeSystem/hr-eye' "lateralitySystem";
+            qr -> cd.code = 'left' "lateralityCode";
+            qr -> cd.display = 'Left eye' "lateralityDisplay";
+          } "lateralityCoding";
+        } "laterality";
+        qr -> ser.description = 'Left eye' "description";
+        qr.item as fi where (linkId = 'image-file-left') then {
+          fi.answer first as fa then {
+            fa.value as fname -> ser.instance as inst then {
+              qr -> append(qid, '-L-1') as instText, inst.uid = cast(instText, 'id') "uid";
+              qr -> inst.sopClass = create('Coding') as sc then {
+                qr -> sc.system = 'urn:ietf:rfc:3986' "sopSystem";
+                qr -> sc.code = 'urn:oid:1.2.840.10008.5.1.4.1.1.77.1.5.1' "sopCode";
+                qr -> sc.display = 'Ophthalmic Photography 8 Bit Image Storage' "sopDisplay";
+              } "sopClass";
+              fname -> inst.title = fname "title";
+            } "instance";
+          } "answer";
+        } "file";
+      } "left";
+      qr.item as ri where (linkId = 'images-reason') then {
+        ri.answer first as ra then { ra.value as rv -> st.note as n, n.text = rv "note"; } "answer";
+      } "reason";
+    } "study";
 
     qr.item as it where (linkId = 'images-dilated') then {
       it.answer first as a -> bundle.entry as e, e.resource = create('Observation') as obs then {

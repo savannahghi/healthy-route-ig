@@ -6,11 +6,24 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The Uganda and Ghana imaging forms no longer ask an Optomed pack ID. The
+  device files each eye's image on its own, and nothing identifies both, so each
+  form asks instead for the right and the left eye's image file name, each
+  while that eye is answered Yes and neither required.
+- The imaging map writes the ImagingStudy for every response rather than only
+  one with a pack ID, without the `optomed-pack` identifier. Its series uids are
+  made from the response's id (`<id>-R`, `<id>-L`), and an eye's file name is the
+  title of its series' one instance, with the ophthalmic photography SOP class.
 - The Ghana socio-demographics form is optional at sign-off. The study service
   signs a Ghana visit without it, and signs it with the rest when it was saved.
 
 ### Fixed
 
+- The imaging map gave a response with neither eye answered no status, and a
+  response with both eyes No a cancelled study with no series, which
+  HRImagingStudy refused. The study is now registered until an eye is answered,
+  and HRImagingStudy requires a series only of a study that is available
+  (`hr-imaging-series`). Two examples cover the cases.
 - The loader deletes, with `$meta-delete`, every tag the store holds on a
   resource in one of the guide's tag systems that the guide no longer gives it.
   HAPI keeps a resource's tags when the resource is replaced, so the retired

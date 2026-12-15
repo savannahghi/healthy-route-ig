@@ -67,11 +67,19 @@ resources:
     exampleBoolean: true
   QuestionnaireResponse/qr-imaging-0001:
     name: "Example response: imaging"
-    description: "Both eyes captured and synced."
+    description: "Both eyes captured and synced, each with its image file name."
     exampleBoolean: true
   QuestionnaireResponse/qr-imaging-0002:
     name: "Example response: imaging"
     description: "The left eye not captured, with the reason."
+    exampleBoolean: true
+  QuestionnaireResponse/qr-imaging-0003:
+    name: "Example response: imaging"
+    description: "Neither eye captured, with the reason. The study is cancelled and has no series."
+    exampleBoolean: true
+  QuestionnaireResponse/qr-imaging-0004:
+    name: "Example response: imaging"
+    description: "Only the capture's date and time, as saved before the eyes are answered. The study is registered and has no series."
     exampleBoolean: true
   QuestionnaireResponse/qr-eligibility-0001:
     name: "Example response: eligibility"

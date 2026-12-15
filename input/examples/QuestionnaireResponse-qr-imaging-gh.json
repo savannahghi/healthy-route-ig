@@ -48,14 +48,6 @@
   },
   "item": [
     {
-      "linkId": "pack-id",
-      "answer": [
-        {
-          "valueString": "OPT-2610-0112"
-        }
-      ]
-    },
-    {
       "linkId": "imaging-date",
       "answer": [
         {
@@ -92,6 +84,22 @@
       "answer": [
         {
           "valueBoolean": true
+        }
+      ]
+    },
+    {
+      "linkId": "image-file-right",
+      "answer": [
+        {
+          "valueString": "OPT20261002-101015-0001.jpg"
+        }
+      ]
+    },
+    {
+      "linkId": "image-file-left",
+      "answer": [
+        {
+          "valueString": "OPT20261002-101102-0002.jpg"
         }
       ]
     },

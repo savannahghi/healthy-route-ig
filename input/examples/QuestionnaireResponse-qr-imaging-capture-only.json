@@ -1,0 +1,67 @@
+{
+  "resourceType": "QuestionnaireResponse",
+  "id": "qr-imaging-0004",
+  "meta": {
+    "tag": [
+      {
+        "system": "https://fhir.optimalhealth.org/tag/study",
+        "code": "0192f7a0-0000-7000-8000-00000000c001"
+      },
+      {
+        "system": "https://fhir.optimalhealth.org/tag/site",
+        "code": "0192f7a0-0000-7000-8000-00000000e001"
+      },
+      {
+        "system": "https://fhir.optimalhealth.org/tag/participant",
+        "code": "0192f7a0-0000-7000-8000-000000001001"
+      },
+      {
+        "system": "https://fhir.optimalhealth.org/tag/visit",
+        "code": "0192f7b1-0000-7000-8000-000000000a01"
+      }
+    ]
+  },
+  "extension": [
+    {
+      "url": "https://fhir.optimalhealth.org/ig/healthy-route/StructureDefinition/hr-tenant",
+      "valueIdentifier": {
+        "system": "https://example.org/sid/tenant",
+        "value": "site-a"
+      }
+    }
+  ],
+  "questionnaire": "https://fhir.optimalhealth.org/ig/healthy-route/Questionnaire/hr-imaging-ug|0.2.0",
+  "status": "in-progress",
+  "subject": {
+    "reference": "Patient/ExampleParticipant",
+    "type": "Patient"
+  },
+  "encounter": {
+    "reference": "Encounter/ExampleScreeningVisit",
+    "type": "Encounter"
+  },
+  "authored": "2026-10-02T11:10:00+03:00",
+  "author": {
+    "reference": "Practitioner/ExampleStudyNurse",
+    "type": "Practitioner",
+    "display": "Example study nurse"
+  },
+  "item": [
+    {
+      "linkId": "imaging-date",
+      "answer": [
+        {
+          "valueDate": "2026-10-02"
+        }
+      ]
+    },
+    {
+      "linkId": "retinal-capture-time",
+      "answer": [
+        {
+          "valueDateTime": "2026-10-02T11:05:00+03:00"
+        }
+      ]
+    }
+  ]
+}

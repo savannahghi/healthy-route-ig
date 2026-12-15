@@ -545,13 +545,9 @@ Instance: HRImagingUG
 InstanceOf: Questionnaire
 Usage: #definition
 Title: "Imaging, Uganda"
-Description: "The pack both eyes were written to, and the four answers about it, given against what is in the device's cloud storage. The investigator's confirmation is not an item."
+Description: "When the eyes were captured, the four answers about the images, given against what is in the device's cloud storage, and the file name the device exported for each eye captured. The investigator's confirmation is not an item."
 * insert HRForm(hr-imaging-ug, HRImagingUG, Imaging\, Uganda, HRExtractImaging, HR-UG, Healthy Route Uganda)
 
-* item[+].linkId = "pack-id"
-* item[=].text = "Optomed pack ID"
-* item[=].type = #string
-* item[=].required = true
 * item[+].linkId = "imaging-date"
 * item[=].text = "Imaging date"
 * item[=].type = #date
@@ -576,6 +572,18 @@ Description: "The pack both eyes were written to, and the four answers about it,
 * item[=].text = "Has an image been captured of the LEFT eye?"
 * item[=].type = #boolean
 * item[=].required = true
+* item[+].linkId = "image-file-right"
+* item[=].text = "Right eye image file name"
+* item[=].type = #string
+* item[=].enableWhen[+].question = "images-right"
+* item[=].enableWhen[=].operator = #=
+* item[=].enableWhen[=].answerBoolean = true
+* item[+].linkId = "image-file-left"
+* item[=].text = "Left eye image file name"
+* item[=].type = #string
+* item[=].enableWhen[+].question = "images-left"
+* item[=].enableWhen[=].operator = #=
+* item[=].enableWhen[=].answerBoolean = true
 * item[+].linkId = "images-synced"
 * item[=].code = HRMeasurementCS#images-synced
 * item[=].text = "Have the images been synced to the Optomed Cloud Storage?"
